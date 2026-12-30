@@ -3,6 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import { sanityClient } from "sanity:client";
 import imageUrlBuilder from '@sanity/image-url';
 import ProjectAside from '../../components/ProjectAside.astro';
+import Sandbox from '../../components/Sandbox.astro';
 
 const builder = imageUrlBuilder(sanityClient);
 const urlFor = (source: any) => source ? builder.image(source) : null;
@@ -31,6 +32,10 @@ const project = await sanityClient.fetch(`
 
 if (!project) return Astro.redirect('/404');
 
+// Solo las imágenes de este proyecto, una vez cada una
+const obras = (project.procesoGaleria ?? []).filter((img: any) => img.asset)
+  .map((img: any) => ({ img, titulo: project.titulo }));
+
 // EXTRACCIÓN DE PALETA DE COLORES
 const finalPalette = project.lastPalette || project.firstPalette;
 
@@ -41,66 +46,27 @@ const colors = finalPalette ? colorKeys
 ---
 
 <Layout title={`${project.titulo} | D_Arc`}>
-  <main class="min-h-screen bg-[#0a0a0a] text-white pt-24 pb-20 px-6">
+  <main class="min-h-screen text-white pt-10 pb-24 px-5">
     <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
       
       <ProjectAside project={project} colors={colors} />
 
-      <div class="lg:col-span-7 space-y-32">
+      <div class="lg:col-span-8 space-y-24">
         {project.procesoGaleria?.map((paso: any, index: number) => (
-          <div class="flex flex-col gap-6 items-center">
-            <div class="w-full flex items-center gap-4 font-mono">
-              <span class="text-xs text-pink-500">STEP_0{index + 1}</span>
-              <h3 class="text-xl font-bold italic uppercase tracking-widest text-gray-200">{paso.descripcionPaso}</h3>
-              <div class="flex-1 h-px bg-gray-800"></div>
-            </div>
-            <div class="relative w-full rounded-2xl overflow-hidden border border-gray-800 bg-gray-900 shadow-2xl flex justify-center cursor-zoom-in gallery-trigger group">
-              <img src={urlFor(paso).width(1600).url()} class="w-full max-h-[90vh] object-contain group-hover:scale-[1.01] transition-transform duration-500" alt={paso.descripcionPaso} />
-            </div>
-          </div>
+          <figure class="flex flex-col items-center gap-5">
+            <figcaption class="serif w-full flex items-baseline gap-4">
+              <span class="brush text-4xl text-pink-500">{index + 1}</span>
+              <span class="text-2xl">{paso.descripcionPaso || 'Paso del proceso'}</span>
+            </figcaption>
+            <button type="button" class="sheet gallery-trigger block w-full cursor-zoom-in">
+              <img src={urlFor(paso).width(1600).url()} class="w-full max-h-[85vh] object-contain bg-white" alt={paso.descripcionPaso || project.titulo} />
+            </button>
+          </figure>
         ))}
       </div>
     </div>
 
-    <div id="project-modal" class="fixed inset-0 z-[100] bg-black/98 backdrop-blur-2xl hidden">
-      <div class="absolute inset-0 pointer-events-none z-[130]">
-        <button id="close-modal" class="pointer-events-auto absolute top-8 left-8 text-white/50 hover:text-white font-mono text-[10px] tracking-widest bg-white/5 px-5 py-2 rounded-full border border-white/10 backdrop-blur-md transition-all active:scale-95 shadow-2xl">
-          [ ESC ] CERRAR
-        </button>
-        {prevProject && <a href={`/project/${prevProject}?view=modal`} class="pointer-events-auto absolute left-8 top-1/2 -translate-y-1/2 text-white/10 hover:text-pink-500 transition-all text-6xl font-thin select-none">❮</a>}
-        {nextProject && <a href={`/project/${nextProject}?view=modal`} class="pointer-events-auto absolute right-8 top-1/2 -translate-y-1/2 text-white/10 hover:text-pink-500 transition-all text-6xl font-thin select-none">❯</a>}
-      </div>
-
-      <div class="w-full h-full overflow-y-auto custom-scrollbar pt-32 pb-24 px-6 z-[120]">
-        <div class="max-w-5xl mx-auto space-y-16 flex flex-col items-center">
-          {project.procesoGaleria?.map((img: any) => (
-            <img src={urlFor(img).width(2000).url()} class="w-full h-auto rounded-lg shadow-[0_0_80px_rgba(0,0,0,0.9)] border border-white/5" alt="Full view" />
-          ))}
-
-          <div class="w-full mt-32 p-16 bg-white text-black rounded-sm shadow-[30px_30px_0px_#ec4899] font-mono">
-            <div class="flex justify-between border-b-4 border-black pb-6 mb-12">
-              <div>
-                <h2 class="text-4xl font-black italic uppercase tracking-tighter">Reporte de Paleta</h2>
-                <p class="text-xs text-gray-400 font-bold uppercase tracking-widest">PROYECTO: {slug?.toUpperCase()}</p>
-              </div>
-              <div class="text-right">
-                <p class="text-[11px] font-black uppercase">Archivo de D Arc</p>
-                <p class="text-[11px] font-bold">{new Date().toLocaleDateString()}</p>
-              </div>
-            </div>
-            
-            <div class="grid grid-cols-2 md:grid-cols-5 gap-8">
-              {colors.map((color) => (
-                <div class="flex flex-col gap-3">
-                  <div class="h-32 w-full border border-black/10 shadow-inner" style={{ backgroundColor: color.background }}></div>
-                  <p class="text-[12px] font-black tracking-tight">{color.background}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <Sandbox obras={obras} urlFor={urlFor} />
   </main>
 </Layout>
 

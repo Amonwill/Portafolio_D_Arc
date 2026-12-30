@@ -1,34 +1,116 @@
 ---
 const { destacados, urlFor } = Astro.props;
+const obras = destacados.filter((d: any) => d?.portada && d?.slug);
 ---
-<section id="home" class="max-w-5xl mx-auto px-4 mb-20 pt-24">
-  <div class="relative group h-[450px] bg-gray-900 rounded-2xl overflow-hidden border border-gray-700 shadow-2xl">
-    <div id="slider-container" class="relative h-full w-full">
-      {destacados.map((item: any, index: number) => (
-        <div class={`absolute inset-0 transition-opacity duration-700 ease-in-out slider-item ${index === 0 ? 'opacity-100 z-10' : 'opacity-0 z-0'}`}>
-          <img 
-            src={urlFor(item.portada)?.width(1200).url()} 
-            class="w-full h-full object-cover opacity-40 group-hover:scale-105 transition-transform duration-[2000ms]" 
-            alt={item.titulo} 
-          />
-          <div class="absolute inset-0 flex flex-col items-center justify-center text-center p-4">
-            <p class="text-pink-500 font-mono text-xs tracking-[0.3em] mb-2 uppercase opacity-80">Featured Work</p>
-            <h2 class="text-5xl md:text-6xl font-black tracking-tighter uppercase italic text-white drop-shadow-2xl">
-              {item.titulo}
-            </h2>
-            <div class="mt-6 h-px w-24 bg-pink-500/50"></div>
-          </div>
-        </div>
-      ))}
-    </div>
-    
-    <button id="prevBtn" class="absolute left-6 top-1/2 -translate-y-1/2 bg-black/40 backdrop-blur-md p-4 rounded-full hover:bg-pink-600 border border-white/10 transition-all z-20 opacity-0 group-hover:opacity-100"> ❮ </button>
-    <button id="nextBtn" class="absolute right-6 top-1/2 -translate-y-1/2 bg-black/40 backdrop-blur-md p-4 rounded-full hover:bg-pink-600 border border-white/10 transition-all z-20 opacity-0 group-hover:opacity-100"> ❯ </button>
+<section id="home" class="min-h-svh flex flex-col justify-end px-5 pt-20 pb-10">
+  <div class="ruedo" aria-hidden="true"><div class="paseo"><img src="/gallina.png" alt="" /></div></div>
+  <img class="personaje" src="/personaje.png" alt="Boceto de un personaje con lentes y trenza, por D_Arc" />
+  <h1 class="display text-[14vw] md:text-[min(11vw,19svh)]">
+    Aquí<br />imagino
+    <span class="words text-pink-500">
+      <span><span>mundos.</span><span>héroes.</span><span>criaturas.</span><span>mundos.</span></span>
+    </span>
+  </h1>
+  <p class="serif mt-6 max-w-xl text-xl md:text-2xl text-white">Diseño de personajes y arte conceptual, del primer boceto al render final.</p>
+</section>
 
-    <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex gap-2 z-20">
-      {destacados.map((_: any, i: number) => (
-        <div class={`dot h-1 w-8 rounded-full transition-all duration-300 ${i === 0 ? 'bg-pink-500 shadow-[0_0_10px_#ec4899]' : 'bg-white/20'}`}></div>
-      ))}
-    </div>
+<section id="destacados" class="px-5 py-24">
+  <div class="max-w-6xl mx-auto space-y-24">
+    <h2 class="serif stroke title">Destacados</h2>
+    {obras.map((item: any, i: number) => (
+      <article class="grid md:grid-cols-[2fr_3fr] gap-10 items-center">
+        <div>
+          <h3 class="serif text-3xl md:text-4xl break-words">{item.titulo}</h3>
+          <p class="serif mt-4 text-gray-400 line-clamp-4">{item.descripcionLargo}</p>
+          <ul class="mt-6 flex flex-wrap gap-2 text-sm">
+            {[item.categoria, ...(item.procesoGaleria ?? []).map((p: any) => p.descripcionPaso)].filter(Boolean).map((t: string) => (
+              <li class="serif text-pink-400 border-b border-pink-500/40 pb-1 mr-2">{t}</li>
+            ))}
+          </ul>
+        </div>
+        <a href={`/project/${item.slug.current}`} class="sheet block">
+          <img src={urlFor(item.portada).width(1200).url()} alt={item.titulo} class="w-full max-h-[70svh] object-contain" />
+        </a>
+      </article>
+    ))}
   </div>
 </section>
+
+<p class="serif stroke text-2xl md:text-4xl leading-relaxed text-center max-w-2xl mx-auto px-6 py-32">Cada obra es su propio mundo.<br />Empieza con curiosidad y termina cuando cuenta una historia.</p>
+
+<style>
+  .words { display:block; height:1.3em; overflow:hidden; }
+  .words > span { display:flex; flex-direction:column; animation: girar 7s cubic-bezier(.8,0,.2,1) infinite; }
+  .words > span > span { height:1.3em; flex:none; }
+  @keyframes girar {
+    0%,25% { transform:translateY(0) }
+    33%,58% { transform:translateY(-1.3em) }
+    66%,91% { transform:translateY(-2.6em) }
+    100% { transform:translateY(-3.9em) }
+  }
+  @media (prefers-reduced-motion: reduce) { .words > span { animation:none } }
+  .words > span > span { line-height:1.3em }
+  #home { position:relative; isolation:isolate }
+  #home::after {
+    content:""; position:absolute; z-index:-1; right:2vw; top:50%; translate:0 -50%;
+    width:min(52vw,85svh); aspect-ratio:1;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Cfilter id='t' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.04 .09' numOctaves='4'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='36'/%3E%3C/filter%3E%3Cg filter='url(%23t)' fill='none' stroke='%23ec4899' stroke-linecap='round'%3E%3Cpath d='M270 70C170 20 55 95 55 205s105 165 195 130 125-140 70-215' stroke-width='46'/%3E%3Cpath d='M262 48C150 5 30 100 34 215M90 310c60 65 190 60 250-40' stroke-width='5'/%3E%3Cpath d='M345 75h1M368 105h1M352 135h1M375 62h1M40 330h1M62 352h1' stroke-width='10'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;
+    opacity:.75;
+  }
+  @media (max-width:768px) { #home::after { opacity:.3 } }
+</style>
+
+<style>
+  /* la gallina pasea dentro del círculo de tinta */
+  .ruedo { position:absolute; z-index:-1; pointer-events:none; container-type:inline-size;
+    width:min(26vw,42svh); height:min(20vw,30svh);
+    right:calc(2vw + min(13vw, 21.25svh)); top:50%; translate:0 -50%; }
+  .paseo { width:45%; height:100%; animation:paseo 9s linear infinite; }
+  .paseo img { width:100%; height:100%; object-fit:contain; object-position:bottom; transform-origin:50% 100%; animation:paso .45s ease-in-out infinite alternate; }
+  @keyframes paseo {
+    0% { translate:0; scale:-1 1 } 48% { translate:122% 0; scale:-1 1 }
+    50% { translate:122% 0; scale:1 1 } 98% { translate:0; scale:1 1 } 100% { translate:0; scale:-1 1 }
+  }
+  @keyframes paso { from { rotate:-5deg; translate:0 0 } to { rotate:5deg; translate:0 -8px } }
+  @media (max-width:768px) { .ruedo { top:18%; right:6vw; width:45vw; height:28vw } }
+  @media (prefers-reduced-motion:reduce) { .paseo, .paseo img { animation:none } }
+</style>
+
+<style>
+  .personaje { position:absolute; z-index:-1; bottom:2svh; height:86svh; width:auto;
+    right:calc(2vw + min(26vw, 42.5svh)); translate:50% 0; filter:drop-shadow(0 0 14px #0a0a0a) drop-shadow(0 0 4px #0a0a0a); }
+  /* la gallina camina a sus pies */
+  .ruedo { top:auto; bottom:2svh; translate:none; height:16svh; width:min(34vw,54svh); right:2vw; }
+  .ruedo .paseo { width:30%; }
+  .ruedo .paseo { animation-name:pies; }
+  @keyframes pies {
+    0% { translate:0; scale:-1 1 } 48% { translate:233% 0; scale:-1 1 }
+    50% { translate:233% 0; scale:1 1 } 98% { translate:0; scale:1 1 } 100% { translate:0; scale:-1 1 }
+  }
+  @media (max-width:768px) {
+    .personaje { right:28vw; top:4.5rem; bottom:auto; height:38svh; }
+    .ruedo { top:calc(4.5rem + 28svh); bottom:auto; right:2vw; width:50vw; height:10svh; }
+  }
+  @media (prefers-reduced-motion:reduce) { .ruedo .paseo { animation:none } }
+</style>
+
+<style>
+  /* capas, de atrás hacia delante: círculo, personaje, gallina */
+  #home::after { z-index:-3; }
+  .personaje { z-index:-2; }
+  .ruedo { z-index:-1; }
+</style>
+
+<style>
+  /* celular: personaje y círculo centrados, gallina a un lado de los pies */
+  @media (max-width:768px) {
+    #home::after { right:50%; top:calc(4.5rem + 19svh); translate:50% -50%; width:min(82vw,42svh); opacity:.45; }
+    .personaje { right:50%; top:4.5rem; height:38svh; }
+    .ruedo { right:4vw; width:30vw; height:8svh; top:calc(4.5rem + 30svh); }
+    .ruedo .paseo { width:60%; }
+    @keyframes pies {
+      0% { translate:0; scale:-1 1 } 48% { translate:66% 0; scale:-1 1 }
+      50% { translate:66% 0; scale:1 1 } 98% { translate:0; scale:1 1 } 100% { translate:0; scale:-1 1 }
+    }
+  }
+</style>

@@ -1,36 +1,35 @@
 ---
 // src/components/Contact.astro
 ---
-<section id="contact" class="max-w-4xl mx-auto px-4 py-24">
+<section id="contact" class="max-w-2xl mx-auto px-5 py-28">
   <div class="flex flex-col items-center">
-    <h2 class="text-xl font-bold border border-gray-600 px-8 py-2 rounded-full mb-12 bg-gray-900/50 uppercase tracking-widest">
-      Contacto
-    </h2>
+    <h2 class="serif stroke title">Contacto</h2>
+    <div class="corral" aria-hidden="true"><div class="paseo"><img src="/gallina.png" alt="" /></div></div>
     
-    <div class="w-full bg-gray-900/40 border border-gray-800 rounded-2xl p-8 backdrop-blur-sm relative overflow-hidden shadow-2xl">
+    <div class="w-full serif p-2 relative">
       <div id="form-status" class="hidden absolute inset-0 z-20 bg-gray-900/95 flex flex-col items-center justify-center text-center p-6">
-        <p class="text-pink-400 font-mono text-sm uppercase tracking-tighter" id="status-text"></p>
+        <p class="text-pink-400  text-sm uppercase tracking-tighter" id="status-text"></p>
       </div>
 
       <form id="contact-form" class="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div class="flex flex-col gap-2">
-          <label class="font-mono text-[10px] text-gray-500 uppercase ml-2">User_Name</label>
-          <input required name="name" type="text" placeholder="Tu nombre..." class="bg-black/50 border border-gray-700 rounded-lg px-4 py-3 text-sm text-white font-mono focus:border-pink-500 outline-none transition-all" />
+          <label class=" text-[10px] text-gray-500 uppercase ml-2">Nombre</label>
+          <input required name="name" type="text" placeholder="Tu nombre..." class="bg-transparent border-b border-gray-600 px-2 py-3 text-sm text-white  focus:border-pink-500 outline-none transition-all" />
         </div>
         
         <div class="flex flex-col gap-2">
-          <label class="font-mono text-[10px] text-gray-500 uppercase ml-2">User_Email</label>
-          <input required name="email" type="email" placeholder="tu@correo.com" class="bg-black/50 border border-gray-700 rounded-lg px-4 py-3 text-sm text-white font-mono focus:border-pink-500 outline-none transition-all" />
+          <label class=" text-[10px] text-gray-500 uppercase ml-2">Correo</label>
+          <input required name="email" type="email" placeholder="tu@correo.com" class="bg-transparent border-b border-gray-600 px-2 py-3 text-sm text-white  focus:border-pink-500 outline-none transition-all" />
         </div>
 
         <div class="flex flex-col gap-2 md:col-span-2">
-          <label class="font-mono text-[10px] text-gray-500 uppercase ml-2">Message_Body</label>
-          <textarea required name="message" rows="4" placeholder="Escribe tu mensaje aquí..." class="bg-black/50 border border-gray-700 rounded-lg px-4 py-3 text-sm text-white font-mono focus:border-pink-500 outline-none resize-none transition-all"></textarea>
+          <label class=" text-[10px] text-gray-500 uppercase ml-2">Mensaje</label>
+          <textarea required name="message" rows="4" placeholder="Escribe tu mensaje aquí..." class="bg-transparent border-b border-gray-600 px-2 py-3 text-sm text-white  focus:border-pink-500 outline-none resize-none transition-all"></textarea>
         </div>
 
         <div class="md:col-span-2 flex justify-center mt-4">
           <button type="submit" id="submit-btn" class="group relative px-12 py-4 bg-pink-600 hover:bg-pink-500 text-white font-bold rounded-full transition-all uppercase tracking-widest shadow-[0_0_20px_rgba(37,99,235,0.3)]">
-            <span id="btn-text">Ejecutar_Envío</span>
+            <span id="btn-text">Enviar mensaje</span>
             <div class="absolute inset-0 rounded-full bg-white/20 scale-0 group-hover:scale-100 transition-transform duration-500 pointer-events-none"></div>
           </button>
         </div>
@@ -38,3 +37,15 @@
     </div>
   </div>
 </section>
+<style>
+  .corral { width:100%; height:8rem; margin:-1.5rem 0 1rem; border-bottom:2px solid rgb(236 72 153 / .5); container-type:inline-size; }
+  .paseo { width:8rem; height:100%; animation:paseo 12s linear infinite; }
+  .paseo img { width:100%; height:100%; object-fit:contain; object-position:bottom; transform-origin:50% 100%; animation:paso .45s ease-in-out infinite alternate; }
+  /* mira a la izquierda en el dibujo original; se voltea al ir a la derecha */
+  @keyframes paseo {
+    0% { translate:0; scale:-1 1 } 48% { translate:calc(100cqw - 8rem); scale:-1 1 }
+    50% { translate:calc(100cqw - 8rem); scale:1 1 } 98% { translate:0; scale:1 1 } 100% { translate:0; scale:-1 1 }
+  }
+  @keyframes paso { from { rotate:-5deg; translate:0 0 } to { rotate:5deg; translate:0 -6px } }
+  @media (prefers-reduced-motion:reduce) { .paseo, .paseo img { animation:none } }
+</style>

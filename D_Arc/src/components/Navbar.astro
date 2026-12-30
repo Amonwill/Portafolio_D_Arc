@@ -1,38 +1,33 @@
 ---
-// src/components/Navbar.astro
+const links = [['#home','Inicio'],['#destacados','Destacados'],['#gallery','Galería'],['#about','Sobre mí'],['#contact','Contacto']];
 ---
-<nav class="fixed top-0 left-0 w-full z-50 flex justify-center py-6 pointer-events-none">
-  <div class="flex gap-8 border border-gray-700/30 rounded-full px-10 py-3 bg-gray-900/20 backdrop-blur-md pointer-events-auto shadow-2xl">
-    <a 
-      href="#home" 
-      class="text-gray-400 hover:text-pink-400 transition-all duration-300 font-medium font-mono text-xs uppercase tracking-widest"
-    >
-      Inicio
-    </a>
-    <a 
-      href="#gallery" 
-      class="text-gray-400 hover:text-pink-400 transition-all duration-300 font-medium font-mono text-xs uppercase tracking-widest"
-    >
-      Galeria
-    </a>
-    <a 
-      href="#about" 
-      class="text-gray-400 hover:text-pink-400 transition-all duration-300 font-medium font-mono text-xs uppercase tracking-widest"
-    >
-      Sobre Mi
-    </a>
-    <a 
-      href="#contact" 
-      class="text-gray-400 hover:text-pink-400 transition-all duration-300 font-medium font-mono text-xs uppercase tracking-widest"
-    >
-      Contacto
-    </a>
-  </div>
-</nav>
+<header class="fixed top-0 inset-x-0 z-50 flex justify-between items-center p-5 pb-10 bg-linear-to-b from-[#0a0a0a] via-[#0a0a0a]/85 to-transparent text-white">
+  <a href="#home" class="brush text-2xl">D_Arc</a>
+  <button id="menu-open" class="serif text-lg cursor-pointer">Menú</button>
+</header>
+
+<dialog id="menu" class="m-0 w-full h-full max-w-none max-h-none bg-[#0a0a0a]/97 text-white p-6">
+  <form method="dialog" class="flex justify-end"><button class="serif text-lg cursor-pointer">Cerrar</button></form>
+  <nav class="mt-16 flex flex-col items-center gap-5">
+    {links.map(([href, label]) => <a href={href} class="serif stroke-hover text-3xl md:text-4xl px-10 py-2">{label}</a>)}
+  </nav>
+  <div class="patio" aria-hidden="true"><div class="paseo"><img src="/gallina.png" alt="" /></div></div>
+</dialog>
+
+<script>
+  const menu = document.getElementById('menu') as HTMLDialogElement;
+  document.getElementById('menu-open')?.addEventListener('click', () => menu.showModal());
+  menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => menu.close()));
+</script>
 
 <style>
-  /* Estilo opcional para resaltar el link activo al hacer scroll */
-  a:hover {
-    text-shadow: 0 0 8px rgba(236, 72, 153, 0.5);
+  .patio { width:min(32rem,100%); height:7rem; margin:2rem auto 0; border-bottom:2px solid rgb(236 72 153 / .5); container-type:inline-size; }
+  .paseo { width:7rem; height:100%; animation:paseo 10s linear infinite; }
+  .paseo img { width:100%; height:100%; object-fit:contain; object-position:bottom; transform-origin:50% 100%; animation:paso .45s ease-in-out infinite alternate; }
+  @keyframes paseo {
+    0% { translate:0; scale:-1 1 } 48% { translate:calc(100cqw - 7rem); scale:-1 1 }
+    50% { translate:calc(100cqw - 7rem); scale:1 1 } 98% { translate:0; scale:1 1 } 100% { translate:0; scale:-1 1 }
   }
+  @keyframes paso { from { rotate:-5deg; translate:0 0 } to { rotate:5deg; translate:0 -6px } }
+  @media (prefers-reduced-motion:reduce) { .paseo, .paseo img { animation:none } }
 </style>

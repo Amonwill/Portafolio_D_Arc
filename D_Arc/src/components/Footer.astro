@@ -1,19 +1,7 @@
 ---
-// src/components/Footer.astro
-const currentYear = new Date().getFullYear();
+const year = new Date().getFullYear();
 ---
-<footer class="py-10 text-center border-t border-pink-900 bg-[#0a0a0a]">
-  <div class="max-w-5xl mx-auto px-4">
-    <div class="flex flex-col items-center gap-4">
-      <span class="font-black italic text-xl tracking-tighter uppercase text-white">
-        D_Arc<span class="text-pink-500"></span>
-      </span>
-      
-      <p class="text-gray-600 text-[10px] font-mono tracking-widest uppercase italic">
-        &copy; {currentYear} // D Arc // Built with Astro & Sanity
-      </p>
-      
-      <div class="h-px w-12 bg-pink-500/30"></div>
-    </div>
-  </div>
+<footer class="text-center px-5 pt-24 pb-8">
+  <a href="#contact" class="brush stroke inline-block text-5xl md:text-7xl px-10 py-6 hover:text-pink-300">¿Creamos algo?</a>
+  <p class="serif mt-16 text-sm text-gray-500">© {year} D_Arc. Hecho con Astro y Sanity.</p>
 </footer>

@@ -15,16 +15,19 @@ const builder = imageUrlBuilder(sanityClient);
 const urlFor = (source: any) => source ? builder.image(source) : null;
 
 // FETCHING DATA
-const dataDestacados = await sanityClient.fetch(`*[_type == "destacados"][0]{ proyectosDestacados[]->{ titulo, slug, categoria, procesoGaleria, "portada": procesoGaleria[-1] } }`);
+const dataDestacados = await sanityClient.fetch(`*[_type == "destacados"][0]{ proyectosDestacados[]->{ titulo, descripcionLargo, slug, categoria, procesoGaleria, "portada": procesoGaleria[-1] } }`);
 const proyectos = await sanityClient.fetch(`*[_type == "proyecto" && defined(slug.current) && defined(procesoGaleria[0].asset)] | order(_createdAt desc){ titulo, slug, categoria, _createdAt, procesoGaleria, "portada": procesoGaleria[-1] }`);
 const autor = await sanityClient.fetch(`*[_type == "author"][0]`);
 const habilidadesData = await sanityClient.fetch(`*[_type == "habilidades"]{ nombre, icono }`);
 
-const destacados = dataDestacados?.proyectosDestacados || proyectos.slice(0, 3);
+// Respeta el orden elegido en Sanity y omite referencias sin slug o sin imagen.
+// Si no hay ninguno válido, muestra los 3 proyectos más recientes.
+const elegidos = (dataDestacados?.proyectosDestacados ?? []).filter((p: any) => p?.slug?.current && p?.portada?.asset);
+const destacados = elegidos.length ? elegidos : proyectos.slice(0, 3);
 ---
 
 <Layout title="Portafolio D_Arc">
-  <main class="min-h-screen bg-[#0a0a0a] text-white font-sans pt-24 pb-20">
+  <main class="min-h-screen text-white font-sans">
     <Navbar />
     <HeroSlider destacados={destacados} urlFor={urlFor} />
     <Gallery proyectos={proyectos} urlFor={urlFor} />

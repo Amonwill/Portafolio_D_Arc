@@ -1,0 +1,72 @@
+---
+const { obras, urlFor } = Astro.props;
+---
+<div id="project-modal" class="lienzo fixed inset-0 z-[100] hidden overflow-hidden text-white">
+  <div id="sandbox" class="absolute inset-0 cursor-grab active:cursor-grabbing touch-none select-none">
+    {obras.map((o: any) => (
+      <button class="pieza absolute top-0 left-0 w-[300px] h-[360px] p-3 bg-[#f4f2ee] shadow-[0_18px_40px_rgb(0_0_0/.6)] hover:outline-4 hover:outline-pink-500 focus-visible:outline-4 focus-visible:outline-pink-500" data-full={urlFor(o.img).width(2000).url()}>
+        <img src={urlFor(o.img).width(600).url()} alt={o.titulo} draggable="false" class="w-full h-full object-contain bg-white pointer-events-none" />
+      </button>
+    ))}
+  </div>
+  <button id="close-modal" class="serif absolute top-6 left-6 rounded-full bg-[#0a0a0a] border-2 border-pink-500 text-white px-6 py-2 shadow-2xl cursor-pointer hover:bg-pink-500 hover:text-black">Cerrar</button>
+  <p class="serif absolute bottom-0 inset-x-0 pt-16 pb-6 text-center text-sm text-gray-300 bg-linear-to-t from-[#0a0a0a] to-transparent pointer-events-none">Arrastra para explorar. Toca o haz clic para ampliar.</p>
+  <button id="zoom" class="absolute inset-0 hidden bg-[#0a0a0a]/95 p-10 cursor-zoom-out"><img alt="Dibujo ampliado" class="w-full h-full object-contain" /><span class="serif absolute top-6 left-6 rounded-full bg-[#0a0a0a] border-2 border-pink-500 text-white px-6 py-2">Volver</span></button>
+</div>
+
+<script>
+  const box = document.getElementById('sandbox')!;
+  const zoom = document.getElementById('zoom')!;
+  const piezas = Array.from(box.children) as HTMLElement[];
+  const W = 340, H = 400;
+  let x = 0, y = 0, previo: PointerEvent | null = null, recorrido = 0, tocada: Element | null = null;
+
+  // Cuadrícula centrada; el arrastre se limita para no perder las hojas de vista
+  function pintar() {
+    const n = piezas.length;
+    const cols = Math.max(1, Math.min(n, Math.floor(innerWidth / W)));
+    const filas = Math.ceil(n / cols);
+    const limX = Math.max(0, (cols * W - innerWidth) / 2 + 80);
+    const limY = Math.max(0, (filas * H - innerHeight) / 2 + 100);
+    x = Math.max(-limX, Math.min(limX, x));
+    y = Math.max(-limY, Math.min(limY, y));
+    piezas.forEach((p, i) => {
+      const f = Math.floor(i / cols);
+      const enFila = Math.min(cols, n - f * cols);
+      const px = innerWidth / 2 + ((i % cols) - enFila / 2) * W + 20 + x;
+      const py = innerHeight / 2 + (f - filas / 2) * H + 20 + y;
+      p.style.transform = `translate(${px}px, ${py}px) rotate(${((i * 7) % 5) - 2}deg)`;
+    });
+  }
+  const ampliar = (p: Element) => {
+    zoom.querySelector('img')!.src = (p as HTMLElement).dataset.full!;
+    zoom.classList.remove('hidden');
+  };
+  box.addEventListener('pointerdown', e => {
+    previo = e; recorrido = 0; tocada = (e.target as Element).closest('.pieza');
+    box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener('pointermove', e => {
+    if (!previo) return;
+    const dx = e.clientX - previo.clientX, dy = e.clientY - previo.clientY;
+    x += dx; y += dy; recorrido += Math.abs(dx) + Math.abs(dy); previo = e; pintar();
+  });
+  box.addEventListener('pointerup', () => { if (tocada && recorrido < 6) ampliar(tocada); previo = null; });
+  box.addEventListener('pointercancel', () => (previo = null));
+  box.addEventListener('wheel', e => { e.preventDefault(); x -= e.deltaX; y -= e.deltaY; pintar(); }, { passive: false });
+  box.addEventListener('click', e => { const p = (e.target as Element).closest('.pieza'); if (e.detail === 0 && p) ampliar(p); });
+  zoom.addEventListener('click', () => zoom.classList.add('hidden'));
+  addEventListener('keydown', e => { if (e.key === 'Escape') zoom.classList.add('hidden'); });
+  addEventListener('resize', pintar);
+  pintar();
+</script>
+
+<style>
+  .lienzo {
+    background:
+      radial-gradient(ellipse 45% 55% at 85% 20%, rgb(236 72 153 / .38), transparent 70%),
+      radial-gradient(ellipse 40% 45% at 65% 80%, rgb(37 99 235 / .32), transparent 70%),
+      radial-gradient(ellipse 35% 40% at 5% 95%, rgb(147 51 234 / .3), transparent 70%),
+      #0a0a0a;
+  }
+</style>

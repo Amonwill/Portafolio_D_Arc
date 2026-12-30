@@ -27,7 +27,7 @@ export function initContact() {
     } catch (err) {
       console.error("Error de transmisión:", err);
     } finally {
-      if (btnTxt) btnTxt.innerText = "Ejecutar_Envío";
+      if (btnTxt) btnTxt.innerText = "Enviar mensaje";
     }
   });
 }

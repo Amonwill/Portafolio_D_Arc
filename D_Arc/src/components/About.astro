@@ -2,26 +2,27 @@
 // src/components/About.astro
 const { autor, habilidades, proyectos, urlFor } = Astro.props;
 ---
-<section id="about" class="max-w-5xl mx-auto px-4 py-20 border-t border-gray-900">
+<section id="about" class="max-w-5xl mx-auto px-4 py-28">
+  <h2 class="serif stroke title">Sobre mí</h2>
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-16 items-start">      
     
     <div class="lg:col-span-4 flex flex-col items-center lg:items-start gap-6">
-      <div class="w-full aspect-square max-w-[280px] rounded-3xl border-2 border-blue-500/30 flex items-center justify-center bg-gray-900 overflow-hidden shadow-[0_0_30px_rgba(59,130,246,0.1)]">
+      <div class="sheet w-full max-w-[300px] -rotate-2">
         {autor?.image && <img src={urlFor(autor.image).width(500).url()} alt="D_Arc" class="w-full h-full object-cover" />}
       </div>
       <div class="text-center lg:text-left">
-        <p class="text-2xl font-black italic uppercase tracking-tighter">JCH</p>
+        <p class="brush text-3xl text-pink-500">JCH</p>
       </div>
     </div>
 
     <div class="lg:col-span-8">
       <div class="flex flex-col md:flex-row justify-between gap-8 mb-12">
         <div class="flex-1">
-          <h2 class="text-4xl font-black mb-6 uppercase italic tracking-tighter">D Arc</h2>
-          <p class="text-gray-400 leading-relaxed italic mb-4">
+          <h2 class="serif text-4xl mb-6">D Arc</h2>
+          <p class="text-gray-400 serif leading-loose mb-4">
             Soy <strong class="text-pink-500">D_Arc</strong>. Artista digital.
           </p>
-          <p class="text-gray-400 leading-relaxed italic mb-8">
+          <p class="text-gray-400 serif leading-loose mb-8">
             Estoy en constante búsqueda de nuevas formas de expresión y técnicas para llevar mi arte al siguiente nivel. 
             Mi objetivo es crear obras que no solo sean visualmente impactantes, sino que también transmitan emociones y cuenten historias únicas.
             Actualmente estoy aprendiendo concept art y character design, y me encantaría colaborar con otros artistas y creativos para explorar 
